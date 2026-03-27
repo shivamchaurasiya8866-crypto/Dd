@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA TOPUP | BGMI & FF OFFICIAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root { --neon-red: #ff0000; }
+        body { background-color: #050000; color: white; font-family: 'Rajdhani', sans-serif; overflow-x: hidden; }
+
+        /* Scariest Red Background Effects */
+        .bg-red-glow {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #200000 0%, #050000 100%);
+            z-index: -2;
+        }
+        .matrix-red {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(255, 0, 0, 0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px; z-index: -1;
+        }
+
+        /* Glassmorphism Cards */
+        .game-card {
+            background: rgba(15, 0, 0, 0.8);
+            border: 1px solid rgba(255, 0, 0, 0.1);
+            backdrop-filter: blur(15px);
+            transition: 0.4s ease;
+            cursor: pointer;
+        }
+        .active-tab { border-color: var(--neon-red); box-shadow: 0 0 20px rgba(255, 0, 0, 0.3); }
+
+        /* Packs Styling */
+        .pack-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: 0.2s;
+        }
+        .pack-item:hover { border-color: var(--neon-red); background: rgba(255, 0, 0, 0.1); }
+        .pack-item.selected { border-color: var(--neon-red); background: rgba(255, 0, 0, 0.2); }
+
+        /* Animations */
+        .shimmer-btn {
+            background: linear-gradient(90deg, #440000, #ff0000, #440000);
+            background-size: 200% auto;
+            animation: shimmer 3s linear infinite, pulse 2s infinite;
+        }
+        @keyframes shimmer { to { background-position: 200% center; } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+
+        /* QR Scanner Laser */
+        .qr-frame { position: relative; border: 4px solid #ff0000; padding: 10px; background: white; border-radius: 10px; }
+        .scanner-line {
+            position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: #ff0000; box-shadow: 0 0 20px #ff0000;
+            animation: scan 2s linear infinite;
+        }
+        @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-red-glow"></div>
+    <div class="matrix-red"></div>
+
+    <nav class="p-6 flex justify-between items-center max-w-7xl mx-auto">
+        <div class="text-2xl font-bold italic" style="font-family: 'Orbitron';">
+            <span class="text-red-600">NOVA</span> TOPUP
+        </div>
+        <div class="space-x-4">
+            <button class="text-xs uppercase tracking-widest hover:text-red-500 transition">Support</button>
+            <button class="px-5 py-2 bg-red-600 text-white rounded-lg font-bold text-xs uppercase">Login</button>
+        </div>
+    </nav>
+
+    <div class="max-w-5xl mx-auto px-6 py-10">
+        
+        <div class="text-center mb-12">
+            <h1 class="text-5xl font-black italic uppercase tracking-tighter">Instant <span class="text-red-600">Currency</span></h1>
+            <p class="text-gray-500 text-sm tracking-[0.3em] mt-2">SECURE • FAST • RELIABLE</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 mb-10">
+            <div id="tab-bgmi" onclick="toggleGame('bgmi')" class="game-card active-tab p-6 rounded-2xl text-center">
+                <span class="text-3xl">🪖</span>
+                <h3 class="text-xl font-bold uppercase mt-2">BGMI / PUBG</h3>
+            </div>
+            <div id="tab-ff" onclick="toggleGame('ff')" class="game-card p-6 rounded-2xl text-center">
+                <span class="text-3xl">💎</span>
+                <h3 class="text-xl font-bold uppercase mt-2">FREE FIRE</h3>
+            </div>
+        </div>
+
+        <div class="game-card p-8 rounded-[2.5rem] border-red-900/30">
+            <div class="mb-8">
+                <label class="block text-xs font-bold text-red-500 mb-3 tracking-widest uppercase">Step 1: Player Information</label>
+                <input type="text" id="player-id" placeholder="Enter Character ID (e.g. 51234455)" class="w-full bg-black/50 border border-white/10 p-5 rounded-2xl outline-none focus:border-red-600 transition text-xl font-bold tracking-widest">
+            </div>
+
+            <label class="block text-xs font-bold text-red-500 mb-5 tracking-widest uppercase">Step 2: Select Your Pack</label>
+            
+            <div id="packs-bgmi" class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-10">
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(99, '1000 UC')"><strong>1000 UC</strong> <br> <span class="text-red-500">₹99</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(125, '1400 UC')"><strong>1400 UC</strong> <br> <span class="text-red-500">₹125</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(180, '2000 UC')"><strong>2000 UC</strong> <br> <span class="text-red-500">₹180</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(250, '2800 UC')"><strong>2800 UC</strong> <br> <span class="text-red-500">₹250</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(360, '4000 UC')"><strong>4000 UC</strong> <br> <span class="text-red-500">₹360</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(490, '5500 UC')"><strong>5500 UC</strong> <br> <span class="text-red-500">₹490</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(720, '8000 UC')"><strong>8000 UC</strong> <br> <span class="text-red-500">₹720</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(1050, '12000 UC')"><strong>12000 UC</strong> <br> <span class="text-red-500">₹1050</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(1750, '20000 UC')"><strong>20000 UC</strong> <br> <span class="text-red-500">₹1750</span></div>
+            </div>
+
+            <div id="packs-ff" class="hidden grid grid-cols-2 md:grid-cols-3 gap-4 mb-10">
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(80, '300 Dia')"><strong>300 Dia</strong> <br> <span class="text-red-500">₹80</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(99, '500 Dia')"><strong>500 Dia</strong> <br> <span class="text-red-500">₹99</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(125, '1000 Dia')"><strong>1000 Dia</strong> <br> <span class="text-red-500">₹125</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(185, '1500 Dia')"><strong>1500 Dia</strong> <br> <span class="text-red-500">₹185</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(245, '2000 Dia')"><strong>2000 Dia</strong> <br> <span class="text-red-500">₹245</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(360, '3000 Dia')"><strong>3000 Dia</strong> <br> <span class="text-red-500">₹360</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(590, '5000 Dia')"><strong>5000 Dia</strong> <br> <span class="text-red-500">₹590</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(920, '8000 Dia')"><strong>8000 Dia</strong> <br> <span class="text-red-500">₹920</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(1150, '10000 Dia')"><strong>10000 Dia</strong> <br> <span class="text-red-500">₹1150</span></div>
+                <div class="pack-item p-4 rounded-xl text-center cursor-pointer" onclick="selectPack(2150, '20000 Dia')"><strong>20000 Dia</strong> <br> <span class="text-red-500">₹2150</span></div>
+            </div>
+
+            <button onclick="openPayment()" class="w-full py-5 shimmer-btn rounded-2xl font-black text-xl uppercase tracking-tighter text-white">Proceed to Payment</button>
+        </div>
+    </div>
+
+    <div id="payment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/95">
+        <div class="game-card p-8 rounded-[2.5rem] w-full max-w-sm relative border-red-600/50">
+            <button onclick="closeModal()" class="absolute top-5 right-5 text-gray-500 hover:text-white">✕</button>
+            <div class="text-center mb-6">
+                <h3 class="text-xl font-bold text-red-500 uppercase italic">Pay Securely</h3>
+                <p id="display-pack" class="text-xs text-gray-400">Loading Pack...</p>
+            </div>
+            <div class="flex justify-center mb-6">
+                <div class="qr-frame relative">
+                    <div id="qrcode"></div>
+                    <div class="scanner-line"></div>
+                </div>
+            </div>
+            <div class="space-y-3 mb-6 text-sm">
+                <div class="flex justify-between border-b border-red-900/30 pb-2">
+                    <span class="text-gray-500">UPI ID</span>
+                    <span class="font-bold">s**********@fam</span>
+                </div>
+                <div class="flex justify-between text-xl font-black">
+                    <span>Total</span>
+                    <span id="display-price" class="text-red-600">₹0.00</span>
+                </div>
+            </div>
+            <p class="text-[10px] text-center text-gray-500 mb-6 italic">Scan with PhonePe, GPay, or Paytm</p>
+            <button class="w-full py-4 border border-red-600 text-red-500 font-bold rounded-xl hover:bg-red-600 hover:text-white transition uppercase">I have Paid</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedPrice = 0;
+        let selectedPackName = "";
+
+        function toggleGame(game) {
+            const bgmiPacks = document.getElementById('packs-bgmi');
+            const ffPacks = document.getElementById('packs-ff');
+            const bgmiTab = document.getElementById('tab-bgmi');
+            const ffTab = document.getElementById('tab-ff');
+
+            if (game === 'bgmi') {
+                bgmiPacks.classList.remove('hidden');
+                ffPacks.classList.add('hidden');
+                bgmiTab.classList.add('active-tab');
+                ffTab.classList.remove('active-tab');
+            } else {
+                ffPacks.classList.remove('hidden');
+                bgmiPacks.classList.add('hidden');
+                ffTab.classList.add('active-tab');
+                bgmiTab.classList.remove('active-tab');
+            }
+        }
+
+        function selectPack(price, name) {
+            selectedPrice = price;
+            selectedPackName = name;
+            // Remove 'selected' class from all
+            document.querySelectorAll('.pack-item').forEach(el => el.classList.remove('selected'));
+            // Add to clicked
+            event.currentTarget.classList.add('selected');
+        }
+
+        function openPayment() {
+            const playerId = document.getElementById('player-id').value;
+            if(!playerId) return alert("Please enter Player ID!");
+            if(selectedPrice === 0) return alert("Please select a pack!");
+
+            document.getElementById('display-pack').innerText = selectedPackName;
+            document.getElementById('display-price').innerText = "₹" + selectedPrice + ".00";
+            
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = "";
+            
+            // UPI URL with your ID: selerxmandal@fam
+            const upiUrl = `upi://pay?pa=selerxmandal@fam&pn=NovaTopup&am=${selectedPrice}&cu=INR`;
+            
+            new QRCode(qrContainer, {
+                text: upiUrl,
+                width: 180,
+                height: 180,
+                colorDark : "#000000",
+                colorLight : "#ffffff"
+            });
+
+            document.getElementById('payment-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('payment-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
